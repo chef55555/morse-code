@@ -1,0 +1,85 @@
+/* Primary buttons */
+.btn {
+  font-size: 1.05rem;
+  padding: var(--sp-3) var(--sp-4);
+  border-radius: var(--radius);
+  background: var(--night-raised);
+  color: var(--ink);
+  border: 1px solid rgba(159, 184, 207, 0.25);
+  min-height: 52px;
+}
+
+.btn:active {
+  transform: translateY(1px);
+  filter: brightness(1.2);
+}
+
+.btn-gold {
+  background: linear-gradient(180deg, var(--lantern), var(--lantern-strong));
+  color: var(--night-deep);
+  border: none;
+  font-weight: 600;
+}
+
+.btn-quiet {
+  background: none;
+  border: none;
+  color: var(--ink-dim);
+  min-height: 44px;
+  padding: var(--sp-2) var(--sp-3);
+}
+
+/* Toast */
+.toast {
+  background: rgba(18, 42, 69, 0.94);
+  border: 1px solid rgba(255, 217, 138, 0.35);
+  border-radius: var(--radius);
+  padding: var(--sp-3);
+  text-align: center;
+  font-size: 0.95rem;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.45);
+  opacity: 0;
+  transform: translateY(-8px);
+  transition: opacity 0.3s ease, transform 0.3s ease;
+  pointer-events: auto;
+}
+
+.toast.show {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Debug overlay */
+.debug-panel {
+  position: absolute;
+  bottom: calc(var(--safe-bottom) + var(--sp-2));
+  left: var(--sp-2);
+  z-index: 50;
+  background: rgba(0, 0, 0, 0.72);
+  border-radius: 8px;
+  padding: var(--sp-2);
+  font: 11px/1.5 Consolas, monospace;
+  color: #9fe89f;
+  max-width: 76vw;
+  pointer-events: auto;
+}
+
+.debug-panel button {
+  background: #1c3a2b;
+  color: #9fe89f;
+  border: 1px solid #2f5c44;
+  border-radius: 6px;
+  padding: 4px 8px;
+  margin: 2px;
+  font: inherit;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn:active {
+    transform: none;
+  }
+  .toast {
+    transition: opacity 0.3s ease;
+    transform: none;
+  }
+}

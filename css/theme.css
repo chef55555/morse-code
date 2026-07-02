@@ -1,0 +1,45 @@
+:root {
+  /* Night palette */
+  --night-deep: #060f1d;
+  --night: #0b1d33;
+  --night-raised: #122a45;
+  --sea-dark: #081526;
+  --sea-wave: #12263d;
+  --sea-foam: #9fb8cf;
+
+  /* Light */
+  --lantern: #ffd98a;
+  --lantern-strong: #f5b942;
+  --lamp-core: #ffe9b8;
+  --moon: #f4ecd8;
+
+  /* Accents */
+  --wax: #a33327;
+  --wax-dark: #7c2119;
+  --heart: #e2688a;
+
+  /* Text */
+  --ink: #e8eef7;
+  --ink-dim: #93a7bf;
+  --ink-faint: #5c7089;
+
+  /* Type */
+  --font-ui: system-ui, "Segoe UI", Roboto, sans-serif;
+  --font-letter: Georgia, "Times New Roman", "Palatino Linotype", serif;
+
+  /* Spacing scale */
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 16px;
+  --sp-4: 24px;
+  --sp-5: 40px;
+
+  --radius: 14px;
+  --radius-lg: 22px;
+
+  /* Safe areas */
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+}

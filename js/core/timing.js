@@ -36,7 +36,9 @@ export function timingFor(cfg = DEFAULT_TIMING_CFG) {
 
 // pattern ('.-') -> { segments: [{on, start, end}], durationMs }
 // Dots are 1 unit on, dashes 3 units on, 1 unit off between elements.
-export function patternToTimeline(pattern, { unitMs }) {
+// intraGapMs widens only the silence (the kind slow replay keeps the
+// rhythm shape intact because elements never stretch).
+export function patternToTimeline(pattern, { unitMs, intraGapMs = unitMs }) {
   const segments = [];
   let t = 0;
   const symbols = String(pattern).split('');
@@ -45,8 +47,8 @@ export function patternToTimeline(pattern, { unitMs }) {
     segments.push({ on: true, start: t, end: t + on });
     t += on;
     if (i < symbols.length - 1) {
-      segments.push({ on: false, start: t, end: t + unitMs });
-      t += unitMs;
+      segments.push({ on: false, start: t, end: t + intraGapMs });
+      t += intraGapMs;
     }
   });
   return { segments, durationMs: t };
@@ -71,7 +73,10 @@ export function textToTimeline(text, timing) {
       t += gap;
     }
     pendingGap = 0;
-    const charTl = patternToTimeline(token.pattern, { unitMs: timing.unitMs });
+    const charTl = patternToTimeline(token.pattern, {
+      unitMs: timing.unitMs,
+      intraGapMs: timing.intraGapMs ?? timing.unitMs,
+    });
     const startMs = t;
     for (const seg of charTl.segments) {
       segments.push({ on: seg.on, start: seg.start + t, end: seg.end + t });

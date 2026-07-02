@@ -102,10 +102,10 @@ export function createAudio(initial = {}) {
     g.linearRampToValueAtTime(0, tOff);
   }
 
-  // Schedule a whole character pattern; rhythm survives main-thread jank.
-  function playPattern(pattern, { unitMs, startTime, gain = 1 } = {}) {
+  // Schedule any timeline's on-segments ahead of time on the audio clock;
+  // rhythm survives main-thread jank.
+  function playTimeline(timeline, { startTime, gain = 1 } = {}) {
     if (!ctx || ctx.state !== 'running') return null;
-    const timeline = patternToTimeline(pattern, { unitMs });
     const t0 = startTime ?? ctx.currentTime + LOOKAHEAD_S;
     for (const seg of timeline.segments) {
       if (seg.on) {
@@ -122,6 +122,10 @@ export function createAudio(initial = {}) {
         gSched.gain.setTargetAtTime(0, ctx.currentTime, 0.005);
       },
     };
+  }
+
+  function playPattern(pattern, { unitMs, startTime, gain = 1 } = {}) {
+    return playTimeline(patternToTimeline(pattern, { unitMs }), { startTime, gain });
   }
 
   function keyDown() {
@@ -225,6 +229,7 @@ export function createAudio(initial = {}) {
   return {
     unlock,
     ensureResumed,
+    playTimeline,
     playPattern,
     keyDown,
     keyUp,

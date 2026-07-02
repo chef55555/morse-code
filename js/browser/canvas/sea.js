@@ -19,7 +19,7 @@ export function createSea(view) {
   const sea = {
     moonVisible: true,
     update(dt) {
-      if (!view.reducedMotion) t += dt;
+      if (!view.reducedMotion && !view.userReducedMotion) t += dt;
     },
     render(ctx) {
       const { w, h } = view;

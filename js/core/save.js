@@ -38,6 +38,10 @@ export function defaultSave() {
   };
 }
 
+export function defaultAuthor() {
+  return { version: 1, herName: '', overrides: {}, added: [], deleted: [] };
+}
+
 // Ordered migration chain: index i upgrades version i+1 to i+2.
 const MIGRATIONS = [];
 

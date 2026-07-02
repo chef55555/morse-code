@@ -102,6 +102,9 @@ document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'visible') audio.ensureResumed();
 });
 
+// Test hook: the e2e driver and selftest reach the app through this.
+if (flags.debug || flags.selftest) window.__lk = app;
+
 // Dev helpers: ?debug=1 adds a panel with fast-forward cheats.
 if (flags.debug) {
   const panel = document.createElement('div');

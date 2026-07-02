@@ -166,7 +166,11 @@ export function createReplyScene(app) {
     if (phase !== 'key' && phase !== 'calibrate-tap' && phase !== 'calibrate-hold') return;
     pressing = true;
     pressStart = performance.now();
-    keyEl.setPointerCapture(e.pointerId);
+    try {
+      keyEl.setPointerCapture(e.pointerId);
+    } catch {
+      // Synthetic pointers (tests) have no capturable id.
+    }
     keyEl.classList.add('pressed');
     app.audio.keyDown();
     if (phase === 'key') app.haptics.tick();

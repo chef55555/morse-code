@@ -115,6 +115,7 @@ export function createPlayScene(app) {
     tx = app.transmitter.transmit(char, txOptions(slow));
     app.ship.attach(tx);
     deadline = 0;
+    if (app.flags.debug) root.dataset.target = char;
   }
 
   function startSignal() {

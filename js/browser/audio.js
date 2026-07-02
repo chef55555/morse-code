@@ -70,12 +70,15 @@ export function createAudio(initial = {}) {
     };
   }
 
+  // resume() can stay pending forever under autoplay policy; never let the
+  // unlock block gameplay. Sound is a gift, not a dependency.
+  const raceResume = () =>
+    Promise.race([ctx.resume(), new Promise((r) => setTimeout(r, 600))]).catch(() => {});
+
   async function unlock() {
     ensureContext();
     if (!ctx) return false;
-    try {
-      await ctx.resume();
-    } catch {}
+    await raceResume();
     const running = ctx.state === 'running';
     if (running && !started) {
       started = true;
@@ -86,11 +89,7 @@ export function createAudio(initial = {}) {
 
   async function ensureResumed() {
     if (!ctx) return false;
-    if (ctx.state !== 'running') {
-      try {
-        await ctx.resume();
-      } catch {}
-    }
+    if (ctx.state !== 'running') await raceResume();
     return ctx.state === 'running';
   }
 

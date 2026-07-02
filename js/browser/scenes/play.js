@@ -169,7 +169,10 @@ export function createPlayScene(app) {
       renderLanterns(result.lanterns);
       if (result.flips) renderStrip(result.flips.tiles ?? []);
       if (result.whale) {
-        app.toast.show('Something vast and gentle breaches beyond the buoys.');
+        app.audio.playWhale();
+        if (!app.whale.breach()) {
+          app.toast.show('Something vast and gentle breaches beyond the buoys.');
+        }
       }
       if (result.signalDone) {
         setBuoysEnabled(false);
@@ -237,6 +240,8 @@ export function createPlayScene(app) {
       if (mod !== 'clear') root.classList.add(mod);
       app.sea.moonVisible = mod !== 'moonless';
       app.ship.setVisible(mod !== 'fog');
+      app.rain.setActive(mod === 'storm');
+      if (mod === 'storm') setTimeout(() => app.audio.playThunder(), 700);
       renderStrip();
       renderLanterns(0);
       if (watch.plan.introChar) startIntro();
@@ -248,6 +253,7 @@ export function createPlayScene(app) {
       app.ship.clear();
       app.ship.setVisible(true);
       app.sea.moonVisible = true;
+      app.rain.setActive(false);
       root.classList.remove('fog', 'moonless', 'storm', 'listening');
     },
     update() {
@@ -289,6 +295,8 @@ export function createPlayScene(app) {
     renderCanvas(ctx) {
       app.ship.render(ctx);
       app.beam.render(ctx);
+      app.whale.render(ctx);
+      app.rain.render(ctx);
     },
   };
 }

@@ -207,6 +207,55 @@ export function createAudio(initial = {}) {
     }
   }
 
+  // Deep, slow call from beyond the buoys (the 20-chain whale).
+  function playWhale(t) {
+    if (!ctx || ctx.state !== 'running') return;
+    const t0 = t ?? ctx.currentTime + LOOKAHEAD_S;
+    const osc = ctx.createOscillator();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(92, t0);
+    osc.frequency.exponentialRampToValueAtTime(55, t0 + 1.6);
+    const lp = ctx.createBiquadFilter();
+    lp.type = 'lowpass';
+    lp.frequency.value = 220;
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0, t0);
+    g.gain.linearRampToValueAtTime(SFX_PEAK * 0.9, t0 + 0.5);
+    g.gain.linearRampToValueAtTime(0, t0 + 2.0);
+    osc.connect(lp);
+    lp.connect(g);
+    g.connect(sfxBus);
+    osc.start(t0);
+    osc.stop(t0 + 2.1);
+  }
+
+  // Distant thunder: filtered noise, rolled in slowly. Storm nights only.
+  let noiseBuffer = null;
+  function playThunder(t) {
+    if (!ctx || ctx.state !== 'running') return;
+    if (!noiseBuffer) {
+      noiseBuffer = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate);
+      const data = noiseBuffer.getChannelData(0);
+      for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+    }
+    const t0 = t ?? ctx.currentTime + LOOKAHEAD_S;
+    const src = ctx.createBufferSource();
+    src.buffer = noiseBuffer;
+    const lp = ctx.createBiquadFilter();
+    lp.type = 'lowpass';
+    lp.frequency.setValueAtTime(160, t0);
+    lp.frequency.exponentialRampToValueAtTime(60, t0 + 1.8);
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0, t0);
+    g.gain.linearRampToValueAtTime(SFX_PEAK * 0.7, t0 + 0.25);
+    g.gain.setTargetAtTime(0, t0 + 0.4, 0.5);
+    src.connect(lp);
+    lp.connect(g);
+    g.connect(sfxBus);
+    src.start(t0);
+    src.stop(t0 + 2);
+  }
+
   // Soft rising swell used when the lamp first lights.
   function playIgnition() {
     if (!ctx || ctx.state !== 'running') return;
@@ -236,6 +285,8 @@ export function createAudio(initial = {}) {
     playSuccess,
     playStreak,
     playIgnition,
+    playWhale,
+    playThunder,
     onState(cb) {
       stateListeners.add(cb);
       return () => stateListeners.delete(cb);

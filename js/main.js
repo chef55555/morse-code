@@ -6,6 +6,8 @@ import { createSea } from './browser/canvas/sea.js';
 import { createShip } from './browser/canvas/ship.js';
 import { createBeam } from './browser/canvas/beam.js';
 import { createTrail } from './browser/canvas/trail.js';
+import { createWhale } from './browser/canvas/whale.js';
+import { createRain } from './browser/canvas/particles.js';
 import { createAudio } from './browser/audio.js';
 import { createHaptics } from './browser/haptics.js';
 import { createClock } from './browser/clock.js';
@@ -71,10 +73,13 @@ const app = {
   },
 };
 
+const reducedMotion = () => view.reducedMotion || view.userReducedMotion;
 app.sea = createSea(view);
 app.ship = createShip(view, () => save.settings.light);
-app.beam = createBeam(view, () => view.reducedMotion || view.userReducedMotion);
+app.beam = createBeam(view, reducedMotion);
 app.trail = createTrail(view);
+app.whale = createWhale(view, reducedMotion);
+app.rain = createRain(view, reducedMotion);
 app.reloadMessages();
 
 view.userReducedMotion = save.settings.reducedMotion;
@@ -161,17 +166,46 @@ if (flags.debug) {
   }, 500);
 }
 
-// Service worker registration lands with the ship-it milestone. ?nosw
-// cleans up any previous registration so dev never fights a stale cache.
-if ('serviceWorker' in navigator && flags.nosw) {
-  navigator.serviceWorker.getRegistrations?.().then((regs) => {
-    for (const reg of regs) reg.unregister();
-  });
-  if (window.caches?.keys) {
-    caches.keys().then((keys) => {
-      for (const key of keys) {
-        if (key.startsWith('lk-')) caches.delete(key);
+// Offline: cache-first service worker. ?nosw unregisters and clears the
+// caches so dev never fights a stale build.
+if ('serviceWorker' in navigator) {
+  if (flags.nosw) {
+    navigator.serviceWorker.getRegistrations?.().then((regs) => {
+      for (const reg of regs) reg.unregister();
+    });
+    if (window.caches?.keys) {
+      caches.keys().then((keys) => {
+        for (const key of keys) {
+          if (key.startsWith('lk-')) caches.delete(key);
+        }
+      });
+    }
+  } else {
+    navigator.serviceWorker
+      .register('sw.js')
+      .then((reg) => {
+        reg.addEventListener('updatefound', () => {
+          const incoming = reg.installing;
+          incoming?.addEventListener('statechange', () => {
+            if (incoming.state === 'installed' && navigator.serviceWorker.controller) {
+              toast.show('A new tide has come in. Tap here to refresh the lamp.', 9000, () => {
+                reg.waiting?.postMessage({ type: 'SKIP_WAITING' });
+              });
+            }
+          });
+        });
+      })
+      .catch(() => {});
+    let reloaded = false;
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      if (!reloaded) {
+        reloaded = true;
+        location.reload();
       }
     });
   }
+}
+
+if (flags.selftest) {
+  import('./browser/selftest.js').then(({ runSelftest }) => runSelftest(app));
 }
